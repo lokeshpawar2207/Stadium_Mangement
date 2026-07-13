@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stadium Pulse — FIFA World Cup 2026 AI Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-navy:#0B1D30;
+    --ink-navy-2:#0F2438;
+    --turf-deep:#123524;
+    --turf-deep-2:#0E2A1C;
+    --pitch-green:#1E7A4C;
+    --pitch-green-light:#2FA968;
+    --floodlight:#F5F7F2;
+    --floodlight-dim:#C7CFC9;
+    --amber:#F2A93B;
+    --whistle-red:#D64545;
+    --line:rgba(245,247,242,0.10);
+    --line-strong:rgba(245,247,242,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #12335470 0%, transparent 60%), var(--ink-navy);
+    color:var(--floodlight);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 20px 60px;}
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:14px;
+    padding:18px 4px 22px;border-bottom:1px solid var(--line);
+    margin-bottom:22px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:50%;
+    background:conic-gradient(from 0deg, var(--pitch-green-light), var(--amber), var(--pitch-green-light));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Oswald';font-weight:700;font-size:14px;color:var(--ink-navy);
+    box-shadow:0 0 0 3px rgba(47,169,104,0.15);
+  }
+  .brand h1{
+    font-family:'Oswald';font-weight:600;letter-spacing:0.03em;
+    font-size:22px;margin:0;text-transform:uppercase;
+  }
+  .brand span{display:block;font-size:11px;color:var(--floodlight-dim);font-weight:400;letter-spacing:0.08em;text-transform:uppercase;font-family:'Inter';}
+
+  nav.tabs{display:flex;gap:6px;background:var(--ink-navy-2);border:1px solid var(--line);border-radius:10px;padding:4px;}
+  nav.tabs button{
+    font-family:'Oswald';font-size:13px;letter-spacing:0.05em;text-transform:uppercase;
+    background:transparent;border:none;color:var(--floodlight-dim);
+    padding:9px 16px;border-radius:7px;cursor:pointer;transition:all .18s ease;
+  }
+  nav.tabs button.active{background:var(--pitch-green);color:var(--floodlight);}
+  nav.tabs button:hover:not(.active){color:var(--floodlight);}
+
+  .view{display:none;animation:fadein .3s ease;}
+  .view.active{display:block;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  h2.section-title{
+    font-family:'Oswald';text-transform:uppercase;letter-spacing:0.04em;
+    font-size:13px;color:var(--pitch-green-light);margin:0 0 10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  h2.section-title::before{content:"";width:16px;height:2px;background:var(--amber);display:inline-block;}
+
+  .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;}
+  @media(max-width:860px){.grid{grid-template-columns:1fr;}}
+
+  .panel{
+    background:linear-gradient(180deg, var(--turf-deep) 0%, var(--turf-deep-2) 100%);
+    border:1px solid var(--line);border-radius:14px;padding:18px;
+  }
+
+  /* ---------- Fan view: chat ---------- */
+  .chat-panel{display:flex;flex-direction:column;height:520px;}
+  .chat-log{flex:1;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:10px;}
+  .msg{max-width:82%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.5;}
+  .msg.user{align-self:flex-end;background:var(--pitch-green);color:#fff;border-bottom-right-radius:3px;}
+  .msg.ai{align-self:flex-start;background:rgba(245,247,242,0.06);border:1px solid var(--line);border-bottom-left-radius:3px;white-space:pre-wrap;}
+  .msg.ai.loading{color:var(--floodlight-dim);font-style:italic;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 10px;}
+  .chip{
+    font-size:12px;padding:6px 11px;border-radius:20px;border:1px solid var(--line-strong);
+    background:transparent;color:var(--floodlight-dim);cursor:pointer;font-family:'Inter';
+  }
+  .chip:hover{border-color:var(--amber);color:var(--amber);}
+  .lang-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+  .lang-pill{font-size:11px;padding:4px 9px;border-radius:14px;background:rgba(242,169,59,0.12);color:var(--amber);border:1px solid rgba(242,169,59,0.3);cursor:pointer;}
+  .input-row{display:flex;gap:8px;margin-top:12px;}
+  .input-row input{
+    flex:1;background:var(--ink-navy-2);border:1px solid var(--line-strong);border-radius:9px;
+    padding:11px 13px;color:var(--floodlight);font-size:14px;font-family:'Inter';
+  }
+  .input-row input:focus{outline:none;border-color:var(--pitch-green-light);}
+  .send-btn{
+    background:var(--amber);border:none;border-radius:9px;padding:0 18px;color:var(--ink-navy);
+    font-family:'Oswald';font-weight:600;letter-spacing:0.03em;cursor:pointer;text-transform:uppercase;font-size:13px;
+  }
+  .send-btn:disabled{opacity:0.5;cursor:default;}
+
+  /* ---------- Side cards (fan view) ---------- */
+  .side-stack{display:flex;flex-direction:column;gap:16px;}
+  .mini-zone-row{display:flex;gap:5px;margin-top:10px;}
+  .mini-zone{flex:1;height:34px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-size:11px;color:#0a1a12;font-weight:600;}
+  .legend{display:flex;gap:14px;margin-top:9px;font-size:11px;color:var(--floodlight-dim);}
+  .legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+  .legend .l1::before{background:var(--pitch-green-light);}
+  .legend .l2::before{background:var(--amber);}
+  .legend .l3::before{background:var(--whistle-red);}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+  .switch{position:relative;width:42px;height:23px;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:var(--line-strong);border-radius:20px;cursor:pointer;transition:.2s;}
+  .slider::before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:var(--floodlight);border-radius:50%;transition:.2s;}
+  input:checked + .slider{background:var(--pitch-green);}
+  input:checked + .slider::before{transform:translateX(19px);}
+
+  .eco-card p{font-size:13.5px;line-height:1.55;color:var(--floodlight-dim);margin:10px 0 0;}
+  .btn-ghost{
+    margin-top:12px;background:transparent;border:1px solid var(--line-strong);color:var(--floodlight);
+    padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12.5px;font-family:'Inter';
+  }
+  .btn-ghost:hover{border-color:var(--pitch-green-light);color:var(--pitch-green-light);}
+
+  /* Accessibility mode */
+  body.a11y .msg, body.a11y .chip, body.a11y input, body.a11y p, body.a11y .send-btn{font-size:calc(1em * 1.18);}
+  body.a11y{background:var(--ink-navy);}
+  body.a11y *{letter-spacing:0.01em;}
+
+  /* ---------- Ops view ---------- */
+  .bowl-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+  .bowl-svg{width:260px;height:260px;flex-shrink:0;}
+  .bowl-readout{flex:1;min-width:220px;}
+  .stat-line{display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line);}
+  .stat-line b{color:var(--floodlight);font-weight:600;}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--whistle-red);display:inline-block;margin-right:7px;animation:pulse 1.6s infinite;}
+  @media (prefers-reduced-motion:reduce){.pulse-dot{animation:none;}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,69,69,.6);}70%{box-shadow:0 0 0 8px rgba(214,69,69,0);}100%{box-shadow:0 0 0 0 rgba(214,69,69,0);}}
+
+  .transit-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;}
+  .transit-table td, .transit-table th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;}
+  .transit-table th{color:var(--floodlight-dim);font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:0.04em;}
+  .status-pill{font-size:11px;padding:3px 9px;border-radius:12px;font-family:'IBM Plex Mono';}
+  .st-ontime{background:rgba(47,169,104,0.15);color:var(--pitch-green-light);}
+  .st-delay{background:rgba(242,169,59,0.15);color:var(--amber);}
+  .st-crowd{background:rgba(214,69,69,0.15);color:var(--whistle-red);}
+
+  .feed{display:flex;flex-direction:column;gap:9px;max-height:230px;overflow-y:auto;margin-top:8px;}
+  .feed-item{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;align-items:center;}
+  .feed-item .t{color:var(--floodlight-dim);font-family:'IBM Plex Mono';font-size:11px;white-space:nowrap;}
+  .feed-item button{
+    background:none;border:1px solid var(--line-strong);color:var(--floodlight-dim);border-radius:6px;
+    font-size:11px;padding:4px 8px;cursor:pointer;white-space:nowrap;
+  }
+  .feed-item button:hover{color:var(--amber);border-color:var(--amber);}
+
+  .briefing-box textarea{
+    width:100%;background:var(--ink-navy-2);border:1px solid var(--line-strong);border-radius:9px;
+    color:var(--floodlight);padding:10px;font-family:'Inter';font-size:13px;resize:vertical;min-height:64px;
+  }
+  .briefing-out{
+    margin-top:10px;background:rgba(245,247,242,0.04);border:1px solid var(--line);border-radius:9px;
+    padding:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;min-height:40px;color:var(--floodlight-dim);
+  }
+  .briefing-out.ready{color:var(--floodlight);}
+
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px;}
+
+  footer{text-align:center;color:var(--floodlight-dim);font-size:11.5px;margin-top:34px;opacity:0.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">26</div>
+      <h1>Stadium Pulse<span>GenAI Companion · FIFA World Cup 2026</span></h1>
+    </div>
+    <nav class="tabs">
+      <button class="active" data-view="fan">Fan Assistant</button>
+      <button data-view="ops">Ops Control Room</button>
+    </nav>
+  </header>
+  <div id="aiStatus" style="text-align:right;font-size:11px;color:var(--floodlight-dim);margin:-14px 4px 14px;font-family:'IBM Plex Mono';">Checking assistant connection…</div>
+
+  <!-- ============ FAN VIEW ============ -->
+  <section class="view active" id="view-fan">
+    <div class="grid">
+      <div class="panel chat-panel">
+        <h2 class="section-title">Ask anything — in any language</h2>
+        <div class="lang-row">
+          <span class="lang-pill" data-sample="¿Dónde está la salida más cercana a la Puerta C?">Español</span>
+          <span class="lang-pill" data-sample="Où puis-je trouver un service d'accessibilité ?">Français</span>
+          <span class="lang-pill" data-sample="最近的地铁站怎么走？">中文</span>
+          <span class="lang-pill" data-sample="Wo ist der nächste Familienbereich?">Deutsch</span>
+          <span class="lang-pill" data-sample="スタジアムから一番近い充電スポットはどこですか？">日本語</span>
+        </div>
+        <div class="chat-log" id="chatLog">
+          <div class="msg ai">Welcome to Estadio Norte! I'm your match-day assistant for navigation, accessibility, transport and more — ask me in any language. Try a quick action below, or type your own question.</div>
+        </div>
+        <div class="chip-row">
+          <button class="chip" data-q="I'm in a wheelchair and need the nearest accessible entrance and seating help.">Accessible entrance</button>
+          <button class="chip" data-q="Where is the nearest restroom and family room from Gate D?">Nearest restroom</button>
+          <button class="chip" data-q="What's the fastest way to get to the metro after the match without long queues?">Fastest way out</button>
+          <button class="chip" data-q="I don't speak English well, can someone help me at the stadium?">Language help</button>
+        </div>
+        <div class="input-row">
+          <input id="chatInput" type="text" placeholder="Type your question in any language…" />
+          <button class="send-btn" id="sendBtn">Send</button>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <h2 class="section-title">Live crowd snapshot</h2>
+          <div class="mini-zone-row" id="miniZones"></div>
+          <div class="legend">
+            <span class="l1">Flowing</span>
+            <span class="l2">Busy</span>
+            <span class="l3">Congested</span>
+          </div>
+        </div>
+
+        <div class="panel eco-card">
+          <h2 class="section-title">Sustainability nudge</h2>
+          <p id="ecoTip">Tap below for an AI-generated tip to lower your match-day footprint.</p>
+          <button class="btn-ghost" id="ecoBtn">Get a fresh eco tip</button>
+        </div>
+
+        <div class="panel">
+          <h2 class="section-title">Accessibility mode</h2>
+          <div class="toggle-row">
+            <span style="font-size:13px;color:var(--floodlight-dim)">Larger text &amp; higher contrast</span>
+            <label class="switch">
+              <input type="checkbox" id="a11yToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OPS VIEW ============ -->
+  <section class="view" id="view-ops">
+    <div class="panel" style="margin-bottom:18px;">
+      <h2 class="section-title"><span class="pulse-dot"></span>Live stadium pulse</h2>
+      <div class="bowl-wrap">
+        <svg class="bowl-svg" viewBox="0 0 260 260" id="bowlSvg"></svg>
+        <div class="bowl-readout">
+          <div class="stat-line"><span>Total occupancy</span><b id="statOcc">—</b></div>
+          <div class="stat-line"><span>Busiest zone</span><b id="statBusy">—</b></div>
+          <div class="stat-line"><span>Avg. entry wait</span><b id="statWait">—</b></div>
+          <div class="stat-line"><span>Weather / heat index</span><b id="statHeat">32°C · Moderate</b></div>
+          <div class="stat-line"><span>Last updated</span><b id="statTime">—</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2 class="section-title">Incident feed → AI briefing</h2>
+        <div class="feed" id="feed"></div>
+        <div class="briefing-box" style="margin-top:14px;">
+          <textarea id="incidentInput" placeholder="Describe a situation (or click 'Brief' on an incident above)…"></textarea>
+          <button class="btn-ghost" id="briefBtn" style="margin-top:8px;">Generate AI briefing</button>
+          <div class="briefing-out" id="briefOut">Recommended actions, comms drafts, and resourcing will appear here.</div>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <h2 class="section-title">Transport status</h2>
+          <table class="transit-table" id="transitTable">
+            <tr><th>Line / Service</th><th>Status</th></tr>
+          </table>
+        </div>
+        <div class="panel">
+          <h2 class="section-title">Zone occupancy detail</h2>
+          <div id="zoneDetail"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Prototype for hackathon/demo purposes · crowd &amp; transit data simulated · assistant responses generated live via Claude</footer>
+</div>
+
+<script>
+/* ---------------- Shared zone data ---------------- */
+const zoneNames = ["Gate A","Gate B","Gate C","Gate D","Gate E","Gate F","Gate G","Gate H"];
+let zoneOcc = [42,68,91,55,30,74,60,48]; // percent
+
+function levelColor(v){
+  if(v>=80) return '#D64545';
+  if(v>=55) return '#F2A93B';
+  return '#2FA968';
+}
+function levelLabel(v){
+  if(v>=80) return 'Congested';
+  if(v>=55) return 'Busy';
+  return 'Flowing';
+}
+
+function jitter(){
+  zoneOcc = zoneOcc.map(v=>{
+    let nv = v + (Math.random()*14-7);
+    return Math.max(8, Math.min(98, Math.round(nv)));
+  });
+}
+
+function renderMiniZones(){
+  const row = document.getElementById('miniZones');
+  row.innerHTML = '';
+  zoneNames.forEach((n,i)=>{
+    const d = document.createElement('div');
+    d.className='mini-zone';
+    d.style.background = levelColor(zoneOcc[i]);
+    d.textContent = n.replace('Gate ','');
+    d.title = n+': '+zoneOcc[i]+'% — '+levelLabel(zoneOcc[i]);
+    row.appendChild(d);
+  });
+}
+
+function describeArc(cx,cy,r,startAngle,endAngle){
+  const rad = a => (a-90) * Math.PI/180;
+  const sx = cx + r*Math.cos(rad(startAngle));
+  const sy = cy + r*Math.sin(rad(startAngle));
+  const ex = cx + r*Math.cos(rad(endAngle));
+  const ey = cy + r*Math.sin(rad(endAngle));
+  const large = endAngle-startAngle > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey} Z`;
+}
+
+function renderBowl(){
+  const svg = document.getElementById('bowlSvg');
+  svg.innerHTML = '';
+  const n = zoneNames.length;
+  const cx=130, cy=130, rOuter=118, rInner=52;
+  for(let i=0;i<n;i++){
+    const start = i*(360/n);
+    const end = (i+1)*(360/n) - 3;
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', describeArc(cx,cy,rOuter,start,end));
+    path.setAttribute('fill', levelColor(zoneOcc[i]));
+    path.setAttribute('opacity', zoneOcc[i]>=80 ? '0.95':'0.85');
+    svg.appendChild(path);
+
+    const label = document.createElementNS('http://www.w3.org/2000/svg','text');
+    const mid = (start+end)/2 - 90;
+    const lx = cx + (rOuter-20)*Math.cos(mid*Math.PI/180);
+    const ly = cy + (rOuter-20)*Math.sin(mid*Math.PI/180);
+    label.setAttribute('x', lx); label.setAttribute('y', ly);
+    label.setAttribute('fill', '#0B1D30');
+    label.setAttribute('font-family','IBM Plex Mono');
+    label.setAttribute('font-size','11');
+    label.setAttribute('font-weight','600');
+    label.setAttribute('text-anchor','middle');
+    label.textContent = zoneNames[i].replace('Gate ','');
+    svg.appendChild(label);
+  }
+  const hole = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  hole.setAttribute('cx',cx);hole.setAttribute('cy',cy);hole.setAttribute('r',rInner);
+  hole.setAttribute('fill','#123524');hole.setAttribute('stroke','rgba(245,247,242,0.15)');
+  svg.appendChild(hole);
+  const pitchTxt = document.createElementNS('http://www.w3.org/2000/svg','text');
+  pitchTxt.setAttribute('x',cx);pitchTxt.setAttribute('y',cy+4);
+  pitchTxt.setAttribute('fill','#C7CFC9');pitchTxt.setAttribute('font-family','Oswald');
+  pitchTxt.setAttribute('font-size','11');pitchTxt.setAttribute('text-anchor','middle');
+  pitchTxt.textContent = 'PITCH';
+  svg.appendChild(pitchTxt);
+}
+
+function renderZoneDetail(){
+  const el = document.getElementById('zoneDetail');
+  el.innerHTML = '';
+  zoneNames.forEach((n,i)=>{
+    const row = document.createElement('div');
+    row.className='stat-line';
+    row.innerHTML = `<span>${n}</span><b style="color:${levelColor(zoneOcc[i])}">${zoneOcc[i]}% · ${levelLabel(zoneOcc[i])}</b>`;
+    el.appendChild(row);
+  });
+}
+
+function renderOpsStats(){
+  const avg = Math.round(zoneOcc.reduce((a,b)=>a+b,0)/zoneOcc.length);
+  const maxI = zoneOcc.indexOf(Math.max(...zoneOcc));
+  document.getElementById('statOcc').textContent = avg+'%';
+  document.getElementById('statBusy').textContent = zoneNames[maxI]+' ('+zoneOcc[maxI]+'%)';
+  document.getElementById('statWait').textContent = Math.max(2, Math.round(zoneOcc[maxI]/9))+' min';
+  document.getElementById('statTime').textContent = new Date().toLocaleTimeString();
+}
+
+function tick(){
+  jitter();
+  renderMiniZones();
+  renderBowl();
+  renderZoneDetail();
+  renderOpsStats();
+}
+tick();
+setInterval(tick, 6000);
+
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+  });
+});
+
+/* ---------------- Accessibility toggle ---------------- */
+document.getElementById('a11yToggle').addEventListener('change', e=>{
+  document.body.classList.toggle('a11y', e.target.checked);
+});
+
+/* ---------------- Transport table ---------------- */
+const transitData = [
+  {name:'Metro Green Line (Stadium Stop)', status:'ontime', label:'On time'},
+  {name:'Shuttle Bus 12 — Downtown', status:'delay', label:'8 min delay'},
+  {name:'Accessible Van Service', status:'ontime', label:'On time'},
+  {name:'Rideshare Pickup Zone', status:'crowd', label:'High demand'},
+  {name:'Bike Valet (Gate F)', status:'ontime', label:'Open'},
+];
+function renderTransit(){
+  const t = document.getElementById('transitTable');
+  t.querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove());
+  transitData.forEach(row=>{
+    const tr = document.createElement('tr');
+    const cls = row.status==='ontime'?'st-ontime':(row.status==='delay'?'st-delay':'st-crowd');
+    tr.innerHTML = `<td>${row.name}</td><td><span class="status-pill ${cls}">${row.label}</span></td>`;
+    t.appendChild(tr);
+  });
+}
+renderTransit();
+
+/* ---------------- Incident feed ---------------- */
+const incidents = [
+  {t:'19:42', text:'Queue exceeding capacity at Gate C security lanes'},
+  {t:'19:35', text:'Medical assistance requested — Section 114, upper tier'},
+  {t:'19:20', text:'Heat advisory: hydration station demand rising near Gate F'},
+];
+function renderFeed(){
+  const f = document.getElementById('feed');
+  f.innerHTML = '';
+  incidents.forEach(inc=>{
+    const item = document.createElement('div');
+    item.className='feed-item';
+    item.innerHTML = `<span><span class="t">${inc.t}</span> &nbsp; ${inc.text}</span><button>Brief</button>`;
+    item.querySelector('button').addEventListener('click', ()=>{
+      document.getElementById('incidentInput').value = inc.text;
+      generateBriefing(inc.text);
+    });
+    f.appendChild(item);
+  });
+}
+renderFeed();
+
+/* ---------------- Offline fallback (used only if live API is unreachable) ---------------- */
+let liveMode = null; // null=unknown, true=live, false=offline
+
+function setStatus(live){
+  liveMode = live;
+  const el = document.getElementById('aiStatus');
+  el.textContent = live ? '● Live AI connected' : '● Demo mode — offline templated responses';
+  el.style.color = live ? '#2FA968' : '#F2A93B';
+}
+
+const ECO_TIPS_FALLBACK = [
+  "Bring a reusable bottle — every gate has a free water refill station, no queue needed.",
+  "Take the Metro Green Line instead of rideshare — it cuts your match-day carbon footprint by roughly 80%.",
+  "Return your cup to any reusable-cup deposit point — it goes right back into tonight's rotation.",
+  "Walk or cycle the last mile if you can — bike valet at Gate F is free and usually faster than the taxi line.",
+  "Sort your waste at the color-coded bins near your section — compost goes green, recycling goes blue.",
+  "Charge devices before you arrive — it reduces strain on stadium power during peak match hours."
+];
+let ecoTipIndex = 0;
+
+function fallbackChatReply(text){
+  const t = text.toLowerCase();
+  if(/wheelchair|accessib|disab/.test(t))
+    return "Head to the Accessibility Services desk near Gate D — staff there can arrange a wheelchair, companion seating, or an escort to your section. Priority lanes are open at every gate.";
+  if(/restroom|toilet|bathroom|family/.test(t))
+    return "The nearest restrooms and a family room are just past Gate D and Gate G, close to the accessibility desk. Look for the teal signage.";
+  if(/metro|transit|shuttle|bus|leave|exit|way out|train/.test(t))
+    return "The Metro Green Line stop is a 5 minute walk from Gate A and usually has the shortest queue after the match. Shuttle Bus 12 runs from Gate E to downtown if you'd rather sit down.";
+  if(/language|speak|help me|volunteer/.test(t))
+    return "Look for staff wearing teal armbands at any gate — they're multilingual volunteers who can help directly, or connect you with a translator on the stadium app.";
+  if(/water|bottle|sustain|eco|recycle/.test(t))
+    return "Free water refill stations are at every gate, and color-coded bins nearby handle recycling and compost separately.";
+  return "I can help with directions, accessibility services, transport, or sustainability tips around the stadium — try asking about a specific gate, service, or need.";
+}
+
+function fallbackBriefing(text){
+  const t = text.toLowerCase();
+  let severity = "Medium";
+  if(/medical|injury|collapse|unconscious/.test(t)) severity = "High";
+  else if(/heat|hydrat/.test(t)) severity = "Medium";
+  else if(/queue|delay|crowd/.test(t)) severity = "Medium";
+  if(/critical|fire|evacuat|weapon/.test(t)) severity = "Critical";
+
+  return `Severity: ${severity}
+Immediate actions: Dispatch nearest available staff to the location; open an additional lane or resource if congestion-related; log the incident with timestamp and zone
+Comms message: "Staff are on site and managing the situation — please follow posted signage and volunteer guidance in this area."
+Resources needed: 2 additional staff; radio check-in every 10 minutes; medical team on standby if applicable`;
+}
+
+/* Probe connectivity once on load, without blocking the UI */
+(async function probeConnection(){
+  try{
+    await askClaude("Reply with the single word: ok", "ping");
+    setStatus(true);
+  }catch(e){
+    setStatus(false);
+  }
+})();
+
+async function askClaude(systemPrompt, userText){
+  let resp;
+  try{
+    resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:600,
+        system: systemPrompt,
+        messages:[{role:"user", content:userText}]
+      })
+    });
+  }catch(networkErr){
+    console.error("Network error calling Claude API:", networkErr);
+    throw new Error("network: "+networkErr.message);
+  }
+
+  let data;
+  try{
+    data = await resp.json();
+  }catch(parseErr){
+    console.error("Failed to parse API response:", parseErr);
+    throw new Error("bad response (status "+resp.status+")");
+  }
+
+  if(!resp.ok || data.type === 'error'){
+    console.error("API returned an error:", data);
+    const msg = (data.error && data.error.message) || ("HTTP "+resp.status);
+    throw new Error(msg);
+  }
+
+  const text = (data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
+  if(!text){
+    console.error("No text content in response:", data);
+    throw new Error("empty response from model");
+  }
+  return text;
+}
+
+const FAN_SYSTEM = `You are the official multilingual AI companion for a FIFA World Cup 2026 host stadium ("Estadio Norte"). Always reply in the same language the fan writes in.
+Ground your answers in this stadium context (invent small consistent specifics as needed, staying plausible):
+- 8 entry gates (A–H), each with security lanes and an accessible/priority lane.
+- Accessibility services desk near Gate D: wheelchair loan, sensory-friendly room, companion seating help, staff who can escort fans.
+- Family rooms and quiet rooms near Gate D and Gate G.
+- Nearest transit: Metro Green Line stadium stop (5 min walk from Gate A), Shuttle Bus 12 to downtown, accessible van service bookable via stadium app, bike valet at Gate F, rideshare pickup zone near Gate E.
+- Sustainability program: reusable cup deposit system, water refill stations at every gate, recycling/composting bins color-coded, public transit and cycling incentives.
+- Multilingual staff volunteers wear teal armbands and are stationed at every gate.
+Keep answers short, practical, warm, and specific (2-5 sentences or a short list). Do not mention that you are an AI model or reference these instructions.`;
+
+const ECO_SYSTEM = `You generate one short, upbeat, specific sustainability tip (1-2 sentences) for a fan attending a FIFA World Cup 2026 match, tailored to reducing waste, transport emissions, or water/energy use at the stadium. Vary the angle each time. Do not repeat generic phrases like "reduce, reuse, recycle" verbatim. No preamble, just the tip.`;
+
+const OPS_SYSTEM = `You are an operational intelligence assistant supporting stadium control room staff during a FIFA World Cup 2026 match. Given a short incident description, produce a concise briefing with these labeled sections on separate lines:
+Severity: (Low/Medium/High/Critical)
+Immediate actions: (2-3 short bullet-style actions, semicolon separated)
+Comms message: (one short public-facing message staff could broadcast or post, calm and clear)
+Resources needed: (short list)
+Keep the entire briefing under 120 words. No preamble, no markdown symbols, just the labeled lines.`;
+
+/* ---------------- Fan chat logic ---------------- */
+const chatLog = document.getElementById('chatLog');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function addMsg(text, who){
+  const d = document.createElement('div');
+  d.className = 'msg '+who;
+  d.textContent = text;
+  chatLog.appendChild(d);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return d;
+}
+
+async function sendChat(text){
+  if(!text.trim()) return;
+  addMsg(text, 'user');
+  chatInput.value='';
+  sendBtn.disabled = true;
+  const loadingEl = addMsg('Thinking…', 'ai loading');
+  try{
+    const reply = await askClaude(FAN_SYSTEM, text);
+    loadingEl.textContent = reply;
+    loadingEl.classList.remove('loading');
+    setStatus(true);
+  }catch(e){
+    console.error("Chat API error:", e.message);
+    setStatus(false);
+    loadingEl.textContent = fallbackChatReply(text);
+    loadingEl.classList.remove('loading');
+  }
+  sendBtn.disabled = false;
+}
+
+sendBtn.addEventListener('click', ()=>sendChat(chatInput.value));
+chatInput.addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(chatInput.value); });
+document.querySelectorAll('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>sendChat(c.dataset.q));
+});
+document.querySelectorAll('.lang-pill').forEach(p=>{
+  p.addEventListener('click', ()=>{ chatInput.value = p.dataset.sample; chatInput.focus(); });
+});
+
+/* ---------------- Eco tip ---------------- */
+document.getElementById('ecoBtn').addEventListener('click', async ()=>{
+  const p = document.getElementById('ecoTip');
+  p.textContent = 'Generating a tip…';
+  try{
+    const tip = await askClaude(ECO_SYSTEM, "Give me a sustainability tip for today's match.");
+    p.textContent = tip;
+    setStatus(true);
+  }catch(e){
+    console.error("Eco tip API error:", e.message);
+    setStatus(false);
+    p.textContent = ECO_TIPS_FALLBACK[ecoTipIndex % ECO_TIPS_FALLBACK.length];
+    ecoTipIndex++;
+  }
+});
+
+/* ---------------- Ops briefing ---------------- */
+async function generateBriefing(text){
+  const out = document.getElementById('briefOut');
+  out.classList.remove('ready');
+  out.textContent = 'Generating briefing…';
+  try{
+    const briefing = await askClaude(OPS_SYSTEM, text);
+    out.textContent = briefing;
+    out.classList.add('ready');
+    setStatus(true);
+  }catch(e){
+    console.error("Briefing API error:", e.message);
+    setStatus(false);
+    out.textContent = fallbackBriefing(text);
+    out.classList.add('ready');
+  }
+}
+document.getElementById('briefBtn').addEventListener('click', ()=>{
+  const val = document.getElementById('incidentInput').value;
+  if(val.trim()) generateBriefing(val);
+});
+</script>
+</body>
+</html>
